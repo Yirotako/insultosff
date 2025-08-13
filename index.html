@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Insultos para Tomy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .insult-animation {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        
+        @media (max-width: 640px) {
+            .container {
+                padding: 1rem;
+            }
+            .avatar {
+                width: 120px;
+                height: 120px;
+            }
+        }
+        
+        .shake {
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="container max-w-4xl bg-gray-800 rounded-xl shadow-2xl overflow-hidden p-8">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-yellow-400 mb-4">Generador de Insultos</h1>
+            <h2 class="text-2xl md:text-3xl font-semibold">Dedicado especialmente a</h2>
+            <div class="flex justify-center items-center mt-4">
+                <div class="relative">
+                    <img src="https://placehold.co/200x200" alt="Retrato caricaturesco de Tomy con expresión tonta y cara de enfado" class="avatar rounded-full border-4 border-red-500 shadow-lg mx-auto" id="tomy-avatar">
+                    <div class="absolute -bottom-2 -right-2 bg-red-600 text-white rounded-full w-12 h-12 flex items-center justify-center text-xl font-bold">🤡</div>
+                </div>
+            </div>
+            <h3 class="text-3xl md:text-4xl font-extrabold text-red-500 mt-4">¡TOMY!</h3>
+        </div>
+        
+        <div class="bg-gray-700 rounded-lg p-6 mb-8">
+            <div class="min-h-32 flex items-center justify-center">
+                <p class="text-center text-xl md:text-2xl insult-display" id="insultDisplay">Presiona el botón para generar un insulto único</p>
+            </div>
+            <div class="flex justify-center mt-6">
+                <button id="generateBtn" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-all duration-300 transform hover:scale-105 focus:outline-none text-lg md:text-xl">
+                    GENERAR INSULTO
+                </button>
+                <button id="resetBtn" class="ml-4 bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-all duration-300 text-lg md:text-xl">
+                    REINICIAR
+                </button>
+            </div>
+            <div class="mt-4 text-center text-gray-400">
+                <p id="counter">0 insultos mostrados | 0 únicos</p>
+            </div>
+        </div>
+        
+        <div class="bg-gray-700 rounded-lg p-6 overflow-x-auto">
+            <h4 class="text-xl font-semibold mb-4 text-center">Historial de Insultos</h4>
+            <ul class="list-disc list-inside max-h-48 overflow-y-auto" id="historyList"></ul>
+        </div>
+    </div>
+    
+    <footer class="mt-8 text-center text-gray-400 text-sm">
+        Disclaimer: Esta página es solo para fines humorísticos. No se pretende ofender a nadie llamado Tomy en la vida real.
+    </footer>
+
+    <script>
+        const insults = [
+            "Tomy, eres como un semáforo descompuesto: siempre en rojo, nunca avanzas.",
+            "Si la estupidez generara energía, Tomy podría alimentar una ciudad entera.",
+            "Tomy tiene dos neuronas y ambas compiten por el tercer lugar.",
+            "Tomy es tan inteligente que intentó hacer clic en el botón de 'Cerrar' de un cartel físico.",
+            "La única razón por la que Tomy no es un inútil total es porque 'total' implica completitud, y él nunca completa nada.",
+            "Tomy es el eslabón perdido entre los humanos y el refrigerador.",
+            "Si la evolución fuera real, Tomy sería la prueba de que a veces retrocedemos.",
+            "La familia de Tomy tiene un árbol genealógico en forma de círculo.",
+            "Tomy tiene más problemas que una revista de matemáticas.",
+            "Tomy es tan despistado que si fuera un pirata, buscaría el tesoro con un mapa de Ikea.",
+            "Tomy es el mejor argumento para el control de natalidad.",
+            "La autobiografía de Tomy se titula 'El libro de los airbags: cómo salvé mi cerebro en cada caída'.",
+            "Si Tomy fuera un filósofo, su máxima sería 'No pienso, luego existo'."
+        ];
+        
+        let usedInsults = [];
+        let currentInsult = '';
+        let counter = 0;
+        
+        const insultDisplay = document.getElementById('insultDisplay');
+        const generateBtn = document.getElementById('generateBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const counterDisplay = document.getElementById('counter');
+        const historyList = document.getElementById('historyList');
+        const tomyAvatar = document.getElementById('tomy-avatar');
+        
+        generateBtn.addEventListener('click', generateInsult);
+        resetBtn.addEventListener('click', resetInsults);
+        
+        function generateInsult() {
+            // Reset aviso si ya mostró todos
+            if (usedInsults.length === insults.length) {
+                insultDisplay.textContent = "¡No hay más insultos únicos! Presiona Reiniciar.";
+                insultDisplay.classList.remove('insult-animation');
+                insultDisplay.classList.add('shake');
+                setTimeout(() => {
+                    insultDisplay.classList.remove('shake');
+                }, 500);
+                tomyAvatar.classList.add('shake');
+                setTimeout(() => {
+                    tomyAvatar.classList.remove('shake');
+                }, 500);
+                return;
+            }
+            
+            // Obtener un insulto aleatorio no usado
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * insults.length);
+            } while (usedInsults.includes(randomIndex));
+            
+            usedInsults.push(randomIndex);
+            currentInsult = insults[randomIndex];
+            
+            // Mostrar el insulto con animación
+            insultDisplay.textContent = currentInsult;
+            insultDisplay.classList.remove('shake');
+            insultDisplay.classList.add('insult-animation');
+            
+            // Animación del avatar
+            tomyAvatar.classList.remove('shake');
+            setTimeout(() => {
+                tomyAvatar.classList.add('shake');
+                setTimeout(() => {
+                    tomyAvatar.classList.remove('shake');
+                }, 500);
+            }, 50);
+            
+            // Actualizar contador
+            counter++;
+            counterDisplay.textContent = `${counter} insultos mostrados | ${usedInsults.length} únicos`;
+            
+            // Añadir al historial
+            const listItem = document.createElement('li');
+            listItem.textContent = currentInsult;
+            listItem.classList.add('mb-2', 'text-gray-300');
+            historyList.insertBefore(listItem, historyList.firstChild);
+            
+            // Reset animación para permitir nueva animación
+            setTimeout(() => {
+                insultDisplay.classList.remove('insult-animation');
+            }, 500);
+        }
+        
+        function resetInsults() {
+            usedInsults = [];
+            counter = 0;
+            counterDisplay.textContent = `${counter} insultos mostrados | ${usedInsults.length} únicos`;
+            insultDisplay.textContent = "Presiona el botón para generar un insulto único";
+            insultDisplay.classList.remove('insult-animation', 'shake');
+            
+            // Vaciar historial
+            while (historyList.firstChild) {
+                historyList.removeChild(historyList.firstChild);
+            }
+        }
+    </script>
+</body>
+</html>
+
